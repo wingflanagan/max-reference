@@ -1,0 +1,1 @@
+<%Response.Redirect Session("max2Url") & "rpt/heartPostTx.aspx?txYear=" & Request("txYear") & "&sortBy=" & Request("sortBy")%>

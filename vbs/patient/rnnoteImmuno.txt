@@ -1,0 +1,11 @@
+<%if Len(objRS1("RNNoteAuthenticated"))>0 then%>
+					<td align="center"><font size="-2"><%=objRS1("RNNote")&" <br>by: "&objRS1("RNNoteAuthenticated")%>&nbsp;</font></td>
+					<%Else%>
+					<%if Len(objRS1("MDReview"))>0 then%>
+						<td align="center"><font size="-2"><textarea style="font-size: 8pt" rows=3 cols=35 name="txtRNNote<%=objRS1("ReviewID")%>" ID="Textarea2"><%=objRS1("RNNote")%></textarea>
+						<a href="../reports/RNImmunoMind.asp?ReviewID=<%=objRS1("ReviewID")%>" target="Report">Authenticate in ORCA/Mind</a></font></td>
+						<%Else%>
+						<td align="center"><font size="-2"><input type=text style="font-size: 7pt"  name="txtRNNote<%=objRS1("ReviewID")%>" value="<%=objRS1("RNNote")%>" size=45 ID="Text1">
+						<a href="../reports/RNImmunoMind.asp?ReviewID=<%=objRS1("ReviewID")%>" target="Report">Authenticate in ORCA/Mind</a></font></td>
+						<%end if%>
+					<%End If%>

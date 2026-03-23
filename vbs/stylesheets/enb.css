@@ -1,0 +1,43 @@
+a.column { color: white; font-weight: bold; font-size: 10pt; font-family: Arial, Helvetica, Geneva, Swiss, SunSans-Regular, sans-serif; text-decoration: none }
+a.column2 { color: white; font-weight: bold; font-size: 10pt; font-family: Arial, Helvetica, Geneva, Swiss, SunSans-Regular, sans-serif; text-decoration: none }
+a.link:active { color: #ff6666; background-color: #ffffff }
+a.link:hover { color: #ff6666; background-color: #ffffff }
+a.link:link { color: #6633ff; background-color: #ffffff }
+a.link:visited { color: #993399; background-color: #ffffff }
+a.menulink:active { color: #ff6666; background-color: #ffffff }
+a.menulink:hover { color: #ff6666; background-color: #ffffff }
+a.menulink:link { color: #6633ff; background-color: #ffffff }
+a.menulink:visited { color: #993399; background-color: #ffffff }
+div.margin { color: navy; font-size: 10pt; font-family: Arial, Helvetica, Geneva, Swiss, SunSans-Regular, sans-serif }
+div.divHeader {position: fixed; top: 0;}
+dl { color: #000000; font-family: verdana, arial, geneva, sans-serif; background-color: #ffffff }
+h1 {
+	color: navy;
+	font-weight: bold;
+	font-size: 12pt;
+	font-family: verdana, arial, geneva, sans-serif;
+	background-color : #D3D3D3;
+}
+h1.home { color: navy; font-weight: bold; font-size: 12pt; font-family: verdana, arial, geneva, sans-serif; background-color: silver; border: none }
+h2 { color: navy; font-weight: bold; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; border: none }
+ol { color: #000000; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: #ffffff; list-style-type: disc; list-style-position: outside; margin: 0.2% 0% 0.2% 2% }
+p { color: #000000; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: transparent }
+p.email { font-size: 10pt }
+p.margin {margin-right: 1cm}
+p.form { color: navy; font-size: 10pt }
+p.grandtotal { color: #000000; font-weight: bold; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: #ffffff }
+pre { color: #000000; font-weight: bold; font-size: 10pt; background-color: #ffffff }
+small.date { color: #666666; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: #ffffff }
+small.menu { color: #000000; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: #ffffff }
+small.more { color: #000000; font-weight: normal; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif }
+small.numlinks { color: #666666; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: #ffffff }
+small.update { color: #999999; font-weight: bold; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: #ffffff }
+span.descript { color: #333333; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: #ffffff }
+strong.error { color: #ffffff; font-weight: bold; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: #ff3300 }
+strong.search { color: #000000; font-weight: bold; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif }
+strong.title { color: white; font-weight: bold; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif, Arial, Helvetica, Geneva, Swiss, SunSans-Regular, sans-serif }
+sup.new { color: red; font-weight: bold; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: transparent }
+sup.pop { color: green; font-weight: bold; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: transparent }
+td { font-size: 10pt; font-family: arial, verdana, geneva, sans-serif }
+td.catlist { color: #000000; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: #ffffff }
+ul { color: #000000; font-size: 10pt; font-family: verdana, arial, geneva, sans-serif; background-color: #ffffff; list-style-type: disc; list-style-position: outside }

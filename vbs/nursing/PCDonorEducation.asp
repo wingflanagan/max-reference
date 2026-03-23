@@ -1,0 +1,839 @@
+<%Option Explicit%>
+<!--#INCLUDE VIRTUAL="/vbs/functions.asp"-->
+<!!!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">
+<html>
+
+	<head>
+		<meta http-equiv="content-type" content="text/html;charset=iso-8859-1">
+		<meta name="generator" content="Adobe GoLive 4">
+		<title>MAX Database</title>
+		<link href="../stylesheets/enb.css" rel="styleSheet" type="text/css">
+
+<SCRIPT LANGUAGE="JavaScript">
+// The following functions were written by Tom Wittbrodt
+// Copyright (c) 1998, 1999 Tom Wittbrodt
+// License is granted if and only if this entire
+// copyright notice is included.
+function validate_date(date_field, desc) {
+        if (!date_field.value)
+                return true;
+        var in_date = stripCharString(date_field.value," ");
+        in_date = in_date.toUpperCase();
+        var date_is_bad = 0;
+        if (!allowInString(in_date,"/0123456789T+-"))
+                date_is_bad = 1; // invalid characters in date
+        if (!date_is_bad) {
+                var has_rdi = 0;
+                if (in_date.indexOf("T") >= 0){
+                        has_rdi = 1;
+                }
+                if (!date_is_bad && has_rdi && (in_date.indexOf("T") != 0)) {
+                        date_is_bad = 2; // relative date index character is not in first position
+                }
+                if (!date_is_bad && has_rdi && (in_date.length == 1)) {
+                        var d = new Date();
+						var return_month = parseInt(d.getMonth() + 1).toString();
+						return_month = (return_month.length==1 ? "0" : "") + return_month;
+						var return_date =  parseInt(d.getDate()).toString();
+						return_date = (return_date.length==1 ? "0" : "") + return_date;
+				        in_date = return_month + "/" + return_date + "/" + get_full_year(d);
+                        has_rdi = 0; // date doesn't have rdi char anymore (will also cause failure of add'l rdi checks, which is a good thing)
+                }
+                if (!date_is_bad && has_rdi && (in_date.length > 1) && !(in_date.charAt(1) == "+" || in_date.charAt(1) == "-")) {
+                        date_is_bad = 3; // length of rdi string is greater than 1 but second char is not "+" or "-"
+                }
+                if (!date_is_bad && has_rdi && isNaN(parseInt(in_date.substring(2,in_date.length),10))) {
+                        date_is_bad = 4; // rdi value is not a number
+                }
+                if (!date_is_bad && has_rdi && (parseInt(in_date.substring(2,in_date.length),10) < 0)) {
+                        date_is_bad = 5; // rdi value is not a positive integer
+                }
+                if (!date_is_bad && has_rdi) {
+                        var d = new Date();
+                        ms = d.getTime();
+                        offset = parseInt(in_date.substring(2,in_date.length),10);
+                        if(in_date.charAt(1) == "+") {
+                                ms += (86400000 * offset);
+                        } else {
+                                ms -= (86400000 * offset);
+                        }
+                        d.setTime(ms);
+						var return_month = parseInt(d.getMonth() + 1).toString();
+						return_month = (return_month.length==1 ? "0" : "") + return_month;
+						var return_date =  parseInt(d.getDate()).toString();
+						return_date = (return_date.length==1 ? "0" : "") + return_date;
+				        in_date = return_month + "/" + return_date + "/" + get_full_year(d);
+                        has_rdi = 0;
+                }
+        }
+        if (!date_is_bad) {
+                var date_pieces = new Array();
+                date_pieces = in_date.split("/");
+                if (date_pieces.length == 2) {
+                        var d = new Date();
+                        in_date = in_date + "/" + get_full_year(d);
+                        date_pieces = in_date.split("/");
+                }
+                if (date_pieces.length != 3 || parseInt(date_pieces[0],10) < 1 || parseInt(date_pieces[0],10) > 12
+                                || parseInt(date_pieces[1],10) < 1 || parseInt(date_pieces[1],10) > 31
+                                || (date_pieces[2].length != 2 && date_pieces[2].length != 4)) {
+                        date_is_bad = 6;  // date is not in format of m[m]/d[d]/yy[yy]
+                }
+        }
+        if (date_is_bad) {
+                alert(desc + " must be in the format of mm/dd/yy, mm/dd/yyyy, t, t+n or t-n.");
+                date_field.focus();
+                return (false);
+        }
+
+        var ms = Date.parse(in_date);
+        var d = new Date();
+        d.setTime(ms);
+		var return_date = d.toLocaleString();
+		var return_month = parseInt(d.getMonth() + 1).toString();
+		return_month = (return_month.length==1 ? "0" : "") + return_month;
+		var return_date =  parseInt(d.getDate()).toString();
+		return_date = (return_date.length==1 ? "0" : "") + return_date;
+        return_date = return_month + "/" + return_date + "/" + get_full_year(d);
+        date_field.value = return_date;
+        return true;
+}       // normalize the year to yyyy
+function get_full_year(d) {
+		var y = ""
+		if (d.getFullYear() != null)
+		{
+			y = d.getFullYear();
+			if (y < 1970) y+= 100;
+		} else
+		{
+	        y = d.getYear();
+	        if (y > 69  && y < 100) y += 1900;
+	        if (y < 1000) y += 2000;
+		}
+        return y;
+}
+// The following functions were written by Gordon McComb
+// More information can be found here: http://www.javaworld.com/javaworld/jw-02-1997/jw-02-javascript.html
+function stripCharString (InString, CharString)  {
+        var OutString="";
+   for (var Count=0; Count < InString.length; Count++)  {
+        var TempChar=InString.substring (Count, Count+1);
+      var Strip = false;
+      for (var Countx = 0; Countx < CharString.length; Countx++) {
+        var StripThis = CharString.substring(Countx, Countx+1)
+         if (TempChar == StripThis) {
+                Strip = true;
+            break;
+         }
+      }
+      if (!Strip)
+        OutString=OutString+TempChar;
+   }
+        return (OutString);
+}
+function allowInString (InString, RefString)  {
+        if(InString.length==0) return (false);
+        for (var Count=0; Count < InString.length; Count++)  {
+        var TempChar= InString.substring (Count, Count+1);
+      if (RefString.indexOf (TempChar, 0)==-1)
+        return (false);
+   }
+   return (true);
+}
+
+// End script hiding -->
+
+</script>
+
+
+
+	</head>
+
+	<body bgcolor=white>
+		<table border="0" cellpadding="0" cellspacing="0">
+
+
+					<%
+					'Declare variables needed
+					Dim strInsert
+					Dim objRS
+					Dim objRS1
+					Dim objRS2
+					Dim objRS3
+					Dim objRS4
+					Dim objRSmax
+					Dim objCmd
+					Dim objCmd1
+					Dim objCmd2
+					Dim objCmd3
+					Dim objCmd4
+					Dim oConn
+					Dim strValues
+					Dim strSQL
+					Dim strSQL3
+					Dim strSQL1
+					Dim objParm
+					Dim objParm1
+					Dim objParm2
+					Dim objParm4
+					Dim adCmdText
+					Dim blnCriticalError
+					Dim blnFirstParameter
+					Dim adCmdStoredProc
+					Dim adInteger
+					Dim EducationID
+					Dim maxnum					
+					Dim adParamInput
+					Dim objFSO
+					Dim strData
+					Dim strData1
+					Dim objFile
+					Dim patno
+					Dim NewFile
+					Dim PeopleAtEdu
+					Dim iFileCounter
+					Dim TextComp
+					Dim note
+					Function newstr(str)
+					newstr = Replace(Replace(str, "'", "''"), CHR(34), "&quot;")
+					End Function
+
+					Set oConn = Server.CreateObject("ADODB.connection")
+					oConn.open Session("conn_max")
+
+					adCmdStoredProc = 4
+					adInteger = 3
+					adParamInput = 1
+
+
+					Set objCmd2 = Server.CreateObject("ADODB.command")
+					Set objParm2 = Server.CreateObject("ADODB.Parameter")
+					Set objRS2 = Server.CreateObject("ADODB.recordset")
+
+					Set objCmd2.ActiveConnection = oConn
+					objCmd2.CommandText = "qpagePatientPCEducation"
+					objCmd2.CommandType = adCmdStoredProc
+
+					objParm2.Name = "EduID"
+					objParm2.Type = adInteger
+					objParm2.Direction = adParamInput
+					objParm2.Value = Request.QueryString("EduID")
+					objCmd2.Parameters.Append objParm2
+
+					Set objRS2 = objCmd2.Execute
+					%>
+
+			<tr>
+
+				<td valign="top" width="597">
+
+					<p>
+					<table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#dbdbdb" >
+						<tr align="right">
+						<td align="left" width="45%">
+							<Font color="#191995"  size=3>
+								<b><%=objRS2("LastName")%>, <%=objRS2("FirstName")%></b></Font></td>
+							<td align="left" width="15%">
+							<Font color="#191995"  size=3>
+								<b><%=objRS2("PatientType")%></b></Font></td>
+							<td align="right" width="40%">
+							<Font color="#191995"  size=3>
+								<b>U<%=objRS2("HospitalNum")%>  DOB: <%=objRS2("DOB")%></b></Font></td>
+							</tr>
+					</table>
+					<hr>
+				<%'Verify user access rights
+					Dim UserRS
+					Dim FullAccess
+					Set UserRS=Server.CreateObject("ADODB.recordset")
+					Set UserRS = oConn.Execute("SELECT * FROM Users WHERE UserLogin = '" &Session("user_id")& "'")
+
+					FullAccess= UserRS("FullAccess")
+
+
+' *******************************************************************************************************
+' * Step1: Display the Education data of a selected Donor from Nursing.asp screen
+' *******************************************************************************************************
+		If Request.Form("NewAction") = "SEND Note"  Then
+				patno = "U"&Replace(objRS2("HospitalNum"),"-","")&"_"&Request.QueryString("EduID")&"_"&objRS2("EduUpdates")
+				
+				saveNote Mid(patno,1,8),Request.Form("txtSaveNote"),"PIEOUTPT^flex","Transplant Services",objRS2("EducationDate"),"","","","","",""
+				
+		End If
+
+			If Request.Form("Action") = "Save" or  Request.Form("Action") = "Check-all" or Request.Form("Action") = "Save and Authenticate"  Then
+					'Set required variables
+					adCmdText = 1
+					
+									    
+					 EducationID = Request.QueryString("EduID")
+					
+					'Start building the SQL string to update insurance table
+					strSQL = "UPDATE PCEducation SET "
+
+					'Add the value to the SQL string
+					strSQL = strSQL & " LastChange = '"& Cstr(Date) & "' "
+					If Len(Request.Form("txtEducationDate"))=0 Then
+						strSQL = strSQL & ", EducationDate = Null"
+					Else
+						strSQL = strSQL & ", EducationDate = '"
+						strSQL = strSQL & Cstr(Request.Form("txtEducationDate")) & "'"
+					End If
+					strSQL = strSQL & ", PCID = '" &Cstr(Request.Form("txtPCID")) & "' "
+					strSQL = strSQL & ", EducationTime = '" &Cstr(Request.Form("txtEducationTime")) & "' "
+					strSQL = strSQL & ", EducationMinutes = '" &Cstr(Request.Form("txtEducationMinutes")) & "' "
+                    strSQL = strSQL & ", EducationFormat = '" &Cstr(Request.Form("txtEducationFormat")) & "' "
+
+					
+					If Request.Form("txtNoOneatEdu") = 1 Then
+					strSQL = strSQL & ", NoOneatEdu = 1 "
+					Else
+					strSQL = strSQL & ", NoOneatEdu = 0 "
+					End If
+
+					If Request.Form("txtSpouseatEdu") = 1 Then
+					strSQL = strSQL & ", SpouseatEdu = 1 "
+					Else
+					strSQL = strSQL & ", SpouseatEdu = 0 "
+					End If
+					strSQL = strSQL & ", SpouseEdu = '" &Cstr(Request.Form("txtSpouseEdu")) & "' "
+					If Request.Form("txtMotheratEdu") = 1 Then
+					strSQL = strSQL & ", MotheratEdu = 1 "
+					Else
+					strSQL = strSQL & ", MotheratEdu = 0 "
+					End If
+					strSQL = strSQL & ", MotherEdu = '" &Cstr(Request.Form("txtMotherEdu")) & "' "
+
+					If Request.Form("txtFatheratEdu") = 1 Then
+					strSQL = strSQL & ", FatheratEdu = 1 "
+					Else
+					strSQL = strSQL & ", FatheratEdu = 0 "
+					End If
+					strSQL = strSQL & ", FatherEdu = '" &Cstr(Request.Form("txtFatherEdu")) & "' "
+
+					If Request.Form("txtSonatEdu") = 1 Then
+					strSQL = strSQL & ", SonatEdu = 1 "
+					Else
+					strSQL = strSQL & ", SonatEdu = 0 "
+					End If
+					strSQL = strSQL & ", SonEdu = '" &Cstr(Request.Form("txtSonEdu")) & "' "
+
+					If Request.Form("txtDaughteratEdu") = 1 Then
+					strSQL = strSQL & ", DaughteratEdu = 1 "
+					Else
+					strSQL = strSQL & ", DaughteratEdu = 0 "
+					End If
+					strSQL = strSQL & ", DaughterEdu = '" &Cstr(Request.Form("txtDaughterEdu")) & "' "
+
+					If Request.Form("txtInterpreteratEdu") = 1 Then
+					strSQL = strSQL & ", InterpreteratEdu = 1 "
+					Else
+					strSQL = strSQL & ", InterpreteratEdu = 0 "
+					End If
+					strSQL = strSQL & ", InterpreterEdu = '" &Cstr(Request.Form("txtInterpreterEdu")) & "' "
+
+
+
+					If Request.Form("txtOtheratEdu") = 1 Then
+					strSQL = strSQL & ", OtheratEdu = 1 "
+					Else
+					strSQL = strSQL & ", OtheratEdu = 0 "
+					End If
+					strSQL = strSQL & ", OtherEdu = '" &Cstr(Request.Form("txtOtherEdu")) & "' "
+
+					If Request.Form("Action") = "Save and Authenticate"  then
+						strSQL = strSQL & ", EduAuthenticatedBy = '"& Cstr(UserRS("UserName"))&"'"
+						strSQL = strSQL & ", EduAuthenticatedDate = '"&Date &" "&Time&"'"
+						strSQL = strSQL & ", EduUpdates = " &Cint(Request.Form("txtEduUpdates") + 1)
+					End If
+
+
+					'Set the Where clause
+					strSQL = strSQL & " Where (EduID =" &EducationID&") "
+
+					'Create the command object
+					Set objCmd3 = Server.CreateObject("ADODB.Command")
+
+					'Set the command object properties
+					Set objCmd3.ActiveConnection = oConn
+					objCmd3.CommandText = strSQL
+					objCmd3.CommandType = adCmdText
+
+					'Execute the command
+					objCmd3.Execute
+
+					'Close and dereference database objects
+					Set objCmd3 = Nothing
+
+
+				'Start building the SQL string to update insurance table
+				strSQL = "UPDATE max_adm.PCEdu SET "
+
+					'Add the value to the SQL string
+					strSQL = strSQL & " EduID = "&EducationID& " "
+					If Request.Form("txtDptOrientation") = 1 Then
+					strSQL = strSQL & ", DptOrientation = 1 "
+					Else
+					strSQL = strSQL & ", DptOrientation = 0 "
+					End If
+					If Request.Form("txtTestLocation") = 1 Then
+					strSQL = strSQL & ", TestLocation = 1 "
+					Else
+					strSQL = strSQL & ", TestLocation = 0 "
+					End If
+					If Request.Form("txtROIForm") = 1 Then
+					strSQL = strSQL & ", ROIForm = 1 "
+					Else
+					strSQL = strSQL & ", ROIForm = 0 "
+					End If
+					If Request.Form("txtEmailForm") = 1 Then
+					strSQL = strSQL & ", EmailForm = 1 "
+					Else
+					strSQL = strSQL & ", EmailForm = 0 "
+					End If
+					If Request.Form("txtDemoForm") = 1 Then
+					strSQL = strSQL & ", DemoForm = 1 "
+					Else
+					strSQL = strSQL & ", DemoForm = 0 "
+					End If
+
+					strSQL = strSQL & ", SpecIssues = '"& Cstr(newstr(Request.Form("txtSpecIssues"))) & "'"
+					strSQL = strSQL & ", BarriersTx = '"& Cstr(newstr(Request.Form("txtBarriersTx"))) & "'"
+					'Set the Where clause
+					strSQL = strSQL & " Where (EduID =" &EducationID&") "
+
+					'Create the command object
+					Set objCmd3 = Server.CreateObject("ADODB.Command")
+
+					'Set the command object properties
+					Set objCmd3.ActiveConnection = oConn
+					objCmd3.CommandText = strSQL
+					objCmd3.CommandType = adCmdText
+
+					'Execute the command
+					objCmd3.Execute
+
+					'Close and dereference database objects
+					Set objCmd3 = Nothing
+        
+                    objRS2.Close
+	            	Set objRS2 = Nothing
+		           Set objParm2 = Nothing
+		           Set objCmd2 = Nothing
+        
+					Set objCmd2 = Server.CreateObject("ADODB.command")
+					Set objParm2 = Server.CreateObject("ADODB.Parameter")
+					Set objRS2 = Server.CreateObject("ADODB.recordset")
+
+					Set objCmd2.ActiveConnection = oConn
+					objCmd2.CommandText = "qpagePatientPCEducation"
+					objCmd2.CommandType = adCmdStoredProc
+
+					objParm2.Name = "EduID"
+					objParm2.Type = adInteger
+					objParm2.Direction = adParamInput
+					objParm2.Value = Request.QueryString("EduID")
+					objCmd2.Parameters.Append objParm2
+
+					Set objRS2 = objCmd2.Execute
+					
+					If Request.Form("Action") = "Save and Authenticate" then
+					    if  Request.Form("txtDemoForm") = 1 then
+					    
+					    Set objRS1 =  Server.CreateObject("ADODB.Recordset")
+						objRS1.Open "Select ReferralID from Workup Where PatientID = " &objRS2("PatientID")&" and Status <>'Inactive'  Order by ReferralDate desc", Oconn, 1, 3
+						
+					    
+					   'Start building the SQL string to update  table
+					    strSQL = "UPDATE WorkupDonor SET "
+
+					    'Add the value to the SQL string
+					    strSQL = strSQL & " LastChange = '"& Cstr(Date) & "' "
+                        strSQL = strSQL & ", DemoRecdDate = '"&Date& "'"
+					    strSQL = strSQL & ", DemoRecdReportDate = '"&Date& "'"
+					    strSQL = strSQL & ", DemoRecdID = " &Cstr(Request.Form("txtPCID"))& " "
+					
+                        
+						'Set the Where clause
+					     strSQL = strSQL & " Where (ReferralID =" &objRS1("ReferralID")&") "
+
+					    'Create the command object
+					    Set objCmd3 = Server.CreateObject("ADODB.Command")
+
+					    'Set the command object properties
+					    Set objCmd3.ActiveConnection = oConn
+					    objCmd3.CommandText = strSQL
+					    objCmd3.CommandType = adCmdText
+
+					    'Execute the command
+					    objCmd3.Execute
+
+					    'Close and dereference database objects
+					    Set objCmd3 = Nothing
+					
+					    objRS1.Close
+						Set objRS1 = Nothing
+							
+					    End If
+					  End If  
+					
+												
+				End If
+
+
+				If Request.Form("Action") = "Save and Authenticate"  Then
+
+
+'******************************************************************************************************************
+'Here below create the authenticated document to upload to Mind/ORCA with Orcaflex
+'
+'******************************************************************************************************************
+						%>
+
+						<form action="PCDonorEducation.asp?EduID=<%=objRS2("EduID")%>&ID=<%=Request.QueryString("ID")%>&VID=<%=Request.QueryString("VID")%>" method=post name=frmDisplay ID="Form1">
+						<font color="red"><b>SEND THIS AUTHENTICATED NOTE TO MINDSCAPE</b></font>
+							<input type=submit name="NewAction" value="SEND Note" ID="Submit16">
+					<br><br>
+
+					<%
+
+					If objRS2("EduAuthenticatedBy")=objRS2("EmployFName")&" "& objRS2("EmployLName") and objRS2("EducationType")="Pre Kidney Donation" then
+
+							'File name and path we are creating/writing to
+							patno = "U"&Replace(objRS2("HospitalNum"),"-","")&"_"&Request.QueryString("EduID")&"_"&objRS2("EduUpdates")
+
+							note = "<html>"
+							note = note & objRS2("LastName")&", "& objRS2("FirstName")&" "&objRS2("MiddleName") &" U"&objRS2("HospitalNum")
+							note = note & "<br>DOB: "&objRS2("DOB")&", Gender: "&objRS2("Gender")&"<br>UWMC Transplant Program - Outpatient Record"
+							note = note & "<br>Program Coordinator Education Note: Living Donor Pre-Op Work-Up Education"
+							note = note & "<br>Date/Time: "&objRS2("EducationDate")&" "&objRS2("EducationTime")
+							note = note & "<br>MAX Clinic Note authenticated by "&objRS2("EduAuthenticatedBy")&" on "&objRS2("EduAuthenticatedDate")
+
+							PeopleAtEdu=""
+							If objRS2("SpouseatEdu") then  PeopleAtEdu = " and spouse, "&objRS2("SpouseEdu")
+							If objRS2("MotheratEdu") then PeopleAtEdu = PeopleAtEdu&" and mother, "&objRS2("MotherEdu")
+							If objRS2("FatheratEdu") then PeopleAtEdu = PeopleAtEdu&" and father, "&objRS2("FatherEdu")
+							If objRS2("SonatEdu") then PeopleAtEdu = PeopleAtEdu&" and son(s), "&objRS2("SonEdu")
+							If objRS2("DaughteratEdu") then PeopleAtEdu = PeopleAtEdu&" and daughter(s), "&objRS2("DaughterEdu")
+							If objRS2("InterpreteratEdu") then PeopleAtEdu = PeopleAtEdu&" and Interpreter, "&objRS2("InterpreterEdu")
+							If objRS2("OtheratEdu") then PeopleAtEdu = PeopleAtEdu&" and other(s), "&objRS2("OtherEdu")
+
+							note = note & "<p>Today, I spent "&objRS2("EducationMinutes")&" minutes discussing kidney donation with "&objRS2("FirstName")&" "& objRS2("LastName")&PeopleAtEdu&"."
+
+							TextComp = ""
+							If objRS2("ROIForm") then TextComp = " release of information/obtain information form"
+							If objRS2("EmailForm") then TextComp = TextComp&", and email consent form"
+							If objRS2("ROIForm") or objRS2("EmailForm") then note = note & "<p>The "&TextComp&" were given to the patient. The patient read all forms and signed them. Copies were given to the patient for his/her records."
+							
+							If objRS2("TestLocation")  then note = note & "<p>I received and filed the Donor Demographic Information form and Donor Questionnaire and Health History form."
+							
+							If objRS2("TestLocation")  then note = note & "<p>I escorted the patient to his/her testing locations, as part of the Living Donor Team customer service standard."
+							
+							If Len(objRS2("SpecIssues"))>0 then note = note & "<p>We discussed "&objRS2("SpecIssues")&"."
+							If Len(objRS2("BarriersTx"))>0 then note = note & "<p>We discussed "&objRS2("BarriersTx")&"."
+
+							TextComp = ""						
+
+
+							note = note & "<p>This information was provided by: <br><br>"&objRS2("EmployFName")&" "& objRS2("EmployLName")
+							note = note & "<br>"&objRS2("Title")
+							note = note & "<br>University of Washington Medical Center"
+							note = note & "<br></html>"
+							response.Write note
+
+						End If
+						
+
+					%>
+				<input type="hidden" name="txtSaveNote" value="<%=note%>" ID="Hidden1">
+				</form>
+				<%Else%>
+
+					<table border=0 cellpadding="0" cellspacing="0" width="100%">
+						<tr>
+							<td><form action="PCDonorEducation.asp?EduID=<%=objRS2("EduID")%>&ID=<%=Request.QueryString("ID")%>&VID=<%=Request.QueryString("VID")%>" method=post name=frmDisplay>
+								<input type="hidden" name=txtEduUpdates value=<%=objRS2("EduUpdates")%> >
+								
+
+							</td>
+							<td>Gender: <font color="Red"><%=objRS2("Gender")%></font></td>
+							<td><p>Program: <font color="Red"><%=objRS2("Program")%></font></p></td>
+							<td><p>Type: <font color="Red"><%=objRS2("EducationType")%></font></p></td>
+
+					</tr>
+					</table>
+					<hr color="#191995">
+			<%If objRS2("EducationType")="Pre Kidney Donation" then%>
+				<%If Len(objRS2("EduAuthenticatedBy"))=0 or ISNULL(objRS2("EduAuthenticatedBy")) or Request.Form("Action") = "Change"  then%>
+
+
+					<Table border=0 cellpadding="0" cellspacing="0" width="100%">
+						<tr>
+								<td ><font face="Arial Black">Education</font></td>
+								<td   bgcolor="#dbdbdb">By whom:</td>
+								<%Set objRS3 =  Server.CreateObject("ADODB.Recordset")
+							objRS3.Open "Select * from Employees Where EmployeeLogin = 'pestrada'  and Inactive =0  Order by EmployLName, EmployFName", Oconn, 1, 3
+								%>
+							<td colspan="2"><select name=txtPCID>
+							<option></option>
+							<%
+							'Loop through the recordset adding each surgeons to the combo box
+							Do While Not objRS3.EOF%>
+							<option value="<%=objRS3("EmployeeID")%>" <% If objRS2("PCID")=objRS3("EmployeeID") Then Response.Write "Selected"%>>
+							<%=objRS3("EmployFName")&" "& objRS3("EmployLName")%></option>
+							<%
+							objRS3.MoveNext
+							Loop
+
+							'Close and dereference database objects
+							objRS3.Close
+							Set objRS3 = Nothing
+
+							%>
+							</select></td>
+
+						</tr>
+						<tr></tr>
+						<tr>
+								<td width="13%"></td>
+								<td width="21%" bgcolor="#dbdbdb">Date of Education:</td>
+								<td width="18%" ><input type=text name=txtEducationDate onBlur="validate_date(this,'TalkDate')" maxlength=10 size=10 value=<%=objRS2("EducationDate")%>></td>
+								<td width="18%" bgcolor="#dbdbdb">Time of Education:</td>
+								<td width="30%"><input type=text name=txtEducationTime maxlength=50 size=10 value="<%=objRS2("EducationTime")%>"></td>
+						</tr>
+						</table>
+						<Table border=0 cellpadding="0" cellspacing="0" width="100%">
+
+						<tr>
+								<td width="13%" ><font face="Arial Black">Present for Education</font></td>
+								<td ><input type=checkbox name="txtNoOneatEdu" value=1 <%if objRS2("NoOneatEdu") then Response.Write "CHECKED"%>>No One</td>
+								<td ><input type=checkbox name="txtSpouseatEdu" value=1 <%if objRS2("SpouseatEdu") then Response.Write "CHECKED"%>>Spouse:<input type=text name=txtSpouseEdu maxlength=50 size=20 value="<%=objRS2("SpouseEdu")%>"></td>
+								<td><input type=checkbox name="txtMotheratEdu" value=1 <%if objRS2("MotheratEdu") then Response.Write "CHECKED"%>>Mother:<input type=text name=txtMotherEdu maxlength=50 size=22 value="<%=objRS2("MotherEdu")%>"></td>
+						</tr>
+						<tr>
+								<td></td>
+								<td colspan="2"><input type=checkbox name="txtSonatEdu" value=1 <%if objRS2("SonatEdu") then Response.Write "CHECKED"%>>Son(s):<input type=text name=txtSonEdu maxlength=50 size=32 value="<%=objRS2("SonEdu")%>"></td>
+								<td><input type=checkbox name="txtFatheratEdu" value=1 <%if objRS2("FatheratEdu") then Response.Write "CHECKED"%>>Father:<input type=text name=txtFatherEdu maxlength=50 size=22 value="<%=objRS2("FatherEdu")%>"></td>
+						</tr>
+						<tr>
+								<td></td>
+								<td colspan="2"><input type=checkbox name="txtDaughteratEdu" value=1 <%if objRS2("DaughteratEdu") then Response.Write "CHECKED"%>>Daughter(s):<input type=text name=txtDaughterEdu maxlength=50 size=27 value="<%=objRS2("DaughterEdu")%>"></td>
+								<td><input type=checkbox name="txtInterpreteratEdu" value=1 <%if objRS2("InterpreteratEdu") then Response.Write "CHECKED"%> ID="Checkbox1">Interpreter:<input type=text name=txtInterpreterEdu maxlength=50 size=20 value="<%=objRS2("InterpreterEdu")%>" ID="Text1"></td>
+						</tr>
+						<tr>
+								<td></td>
+								<td colspan="3"><input type=checkbox name="txtOtheratEdu" value=1 <%if objRS2("OtheratEdu") then Response.Write "CHECKED"%>>Other(s):<input type=text name=txtOtherEdu maxlength=50 size=69 value="<%=objRS2("OtherEdu")%>"></td>
+						</tr>
+
+						<tr></tr>
+						<tr>
+								<td ></td>
+								<td colspan="3" bgcolor="#dbdbdb">
+								<input type=text name=txtEducationMinutes  maxlength=10 size=5 value="<%=objRS2("EducationMinutes")%>">
+								minutes spent with patient discussing Kidney donation process.</td>
+
+						</tr>
+
+						</table>
+					<hr>
+					<Table border=0 cellpadding="0" cellspacing="0" width="100%">
+						<tr>
+							<td width="13%" ><p><font face="Arial Black">Reviewed</font></p></td>
+
+							<td><input type=checkbox name="txtDptOrientation" value=1 <%if objRS2("DptOrientation") then Response.Write "CHECKED"%>>Hospital Department orientation</td>
+							</tr>
+						<tr>
+							<td></td>
+							<td><input type=checkbox name="txtTestLocation" value=1 <%if objRS2("TestLocation") then Response.Write "CHECKED"%>>Testing location</td>
+							</tr>
+						
+					</table>
+					<hr>
+					<Table border=0 cellpadding="0" cellspacing="0" width="100%" ID="Table1">
+						<tr>
+							<td width="13%" ><p><font face="Arial Black">Forms given</font></p></td>
+
+							<td><input type=checkbox name="txtROIForm" value=1 <%if objRS2("ROIForm") then Response.Write "CHECKED"%> ID="Checkbox2">ROI/Obtain Info</td>
+							</tr>
+						<tr>
+							<td></td>
+							<td><input type=checkbox name="txtEmailForm" value=1 <%if objRS2("EmailForm") then Response.Write "CHECKED"%> ID="Checkbox3">Email consent</td>
+							</tr>
+						<tr>
+							<td></td>
+							<td><input type=checkbox name="txtDemoForm" value=1 <%if objRS2("DemoForm") then Response.Write "CHECKED"%> ID="Checkbox4">Demo/Health questions</td>
+							</tr>
+						
+					</table>
+
+
+					<hr>
+
+					<table border=0 cellpadding="0" cellspacing="0" width="100%">
+
+						<tr>
+							<td width="26%" bgcolor="#dbdbdb">Specific issues to be addressed:</td>
+							<td width="74%" >We discussed<textarea rows=2 cols=40 name=txtSpecIssues><%=objRS2("SpecIssues")%></textarea></td>
+						</tr>
+					<tr></tr>
+						<tr>
+							<td  bgcolor="#dbdbdb">Barriers to transplant:</td>
+							<td  >We discussed<textarea rows=2 cols=40 name=txtBarriersTx ><%=objRS2("BarriersTx")%></textarea></td>
+						</tr>
+					</table>
+					<hr>
+
+					<table border=0 cellpadding="0" cellspacing="0" width="100%">
+						<tr></tr>
+						<tr>
+							<td>
+								<%If FullAccess then%>
+									<%If Request.Form("Action") = "Change" then%>
+										<input type=submit name="Action" value="Save and Authenticate">
+										<Input Type="reset" Value="Reset">
+									<%Else%>
+										<input type=submit name="Action" value="Save">
+										<input type=submit name="Action" value="Save and Authenticate">
+										<Input Type="reset" Value="Reset">
+
+									<%End If%>
+
+								<%end If%>
+							</form></td>
+
+						</tr>
+					</table>
+
+				<%Else%>
+					<Table border=0 cellpadding="0" cellspacing="0" width="100%">
+						<tr>
+								<td ><font face="Arial Black">Education</font></td>
+								<td bgcolor="#dbdbdb">By whom:</td>
+								<td colspan="2"><%=objRS2("EmployFName")&" "&objRS2("EmployLName")%></td>
+						</tr>
+						<tr></tr>
+						<tr>
+								<td width="13%" ></td>
+								<td width="21%" bgcolor="#dbdbdb">Date of Education:</td>
+								<td width="18%"><%=objRS2("EducationDate")%></td>
+								<td width="18%" bgcolor="#dbdbdb">Time of Education:</td>
+								<td width="30%"><%=objRS2("EducationTime")%></td>
+						</tr>
+						</table>
+						<Table border=0 cellpadding="0" cellspacing="0" width="100%">
+
+						<tr>
+								<td width="13%" ><font face="Arial Black">Present</font></td>
+								<td ><%if objRS2("NoOneatEdu") then Response.Write "&#9632"%>No One</td>
+								<td ><%if objRS2("SpouseatEdu") then Response.Write "&#9632"%>Spouse: <%=objRS2("SpouseEdu")%></td>
+								<td><%if objRS2("MotheratEdu") then Response.Write "&#9632"%>Mother: <%=objRS2("MotherEdu")%></td>
+						</tr>
+						<tr>
+								<td><font face="Arial Black">for Education</font></td>
+								<td colspan="2"><%if objRS2("SonatEdu") then Response.Write "&#9632"%>Son(s):<%=objRS2("SonEdu")%></td>
+								<td><%if objRS2("FatheratEdu") then Response.Write "&#9632"%>Father:<%=objRS2("FatherEdu")%></td>
+						</tr>
+						<tr>
+								<td></td>
+								<td colspan="2"><%if objRS2("DaughteratEdu") then Response.Write "&#9632"%>Daughter(s):<%=objRS2("DaughterEdu")%></td>
+								<td><%if objRS2("InterpreteratEdu") then Response.Write "&#9632"%>Interpreter:<%=objRS2("InterpreterEdu")%></td>
+						</tr>
+						<tr>
+								<td></td>
+								<td colspan="3"><%if objRS2("OtheratEdu") then Response.Write "&#9632"%>Other(s):<%=objRS2("OtherEdu")%></td>
+						</tr>
+
+						<tr></tr>
+						<tr>
+								<td ></td>
+								<td colspan="3" bgcolor="#dbdbdb"><%=objRS2("EducationMinutes")%>	minutes spent with patient discussing kidney transplant.</td>
+						</tr>
+						</table>
+					<hr>
+					<Table border=0 cellpadding="0" cellspacing="0" width="100%" ID="Table2">
+						<tr>
+							<td width="13%" ><p><font face="Arial Black">Reviewed</font></p></td>
+							<td><%if objRS2("DptOrientation") then Response.Write "&#9632"%>Hospital Department orientation</td>
+							</tr>
+						<tr>
+							<td></td>
+							<td><%if objRS2("TestLocation") then Response.Write "&#9632"%>Testing location</td>
+							</tr>
+						
+					</table>
+					<hr>
+
+					<Table border=0 cellpadding="0" cellspacing="0" width="100%" ID="Table3">
+						<tr>
+							<td width="13%" ><p><font face="Arial Black">Forms given</font></p></td>
+
+							<td><%if objRS2("ROIForm") then Response.Write "&#9632"%>ROI/Obtain Info</td>
+							</tr>
+						<tr>
+							<td></td>
+							<td><%if objRS2("EmailForm") then Response.Write "&#9632"%>Email consent</td>
+							</tr>
+						<tr>
+							<td></td>
+							<td><%if objRS2("DemoForm") then Response.Write "&#9632"%>Demo/Health questions</td>
+							</tr>
+						
+					</table>
+					<hr>
+
+
+					<table border=0 cellpadding="0" cellspacing="0" width="100%">
+
+					<tr>
+							<td width="26%" bgcolor="#dbdbdb">Specific issues to be addressed:</td>
+							<td width="74%" ><%=objRS2("SpecIssues")%></td>
+						</tr>
+					<tr></tr>
+						<tr>
+							<td  bgcolor="#dbdbdb">Barriers to transplant:</td>
+							<td  ><%=objRS2("BarriersTx")%></td>
+						</tr>
+
+
+					</table>
+					<hr>
+					Authenticated by <%=objRS2("EduAuthenticatedBy")&" on "&objRS2("EduAuthenticatedDate")%>
+
+					<table border=0 cellpadding="0" cellspacing="0" width="100%">
+						<tr></tr>
+						<tr>
+							<td>
+								<%If FullAccess then%>
+								<input type=submit name="Action" value="Change">
+								<%end If%>
+							</form></td>
+
+						</tr>
+					</table>
+
+					
+				<%End If
+				End If
+			
+			End if
+
+
+
+
+		objRS2.Close
+		Set objRS2 = Nothing
+		Set objParm2 = Nothing
+		Set objCmd2 = Nothing
+		UserRS.Close
+		Set UserRS=Nothing
+		oConn.Close
+		Set oConn = Nothing
+			%>
+					</p>
+
+					</td>
+			</tr>
+		</table>
+	</body>
+
+</html>

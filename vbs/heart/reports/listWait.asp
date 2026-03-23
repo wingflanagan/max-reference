@@ -1,0 +1,1 @@
+<%Response.Redirect Session("max2Url")&"rpt/heartWaitList.aspx?sortBy="&Request("sortBy")&"&donorWt=0&donorHt=0"%>
